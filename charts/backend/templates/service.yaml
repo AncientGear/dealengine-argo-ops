@@ -3,6 +3,12 @@ kind: Service
 
 metadata:
   name: {{ .Release.Name }}
+  {{- if .Values.observability.enabled }}
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/path: {{ .Values.observability.metricsPath | quote }}
+    prometheus.io/port: {{ .Values.service.port | quote }}
+  {{- end }}
   labels:
     app.kubernetes.io/name: {{ .Chart.Name }}
     app.kubernetes.io/instance: {{ .Release.Name }}

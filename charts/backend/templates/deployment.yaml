@@ -31,7 +31,7 @@ spec:
 
       containers:
         - name: backend
-          image: {{ printf "%s@%s" (required "image.repository is required" .Values.image.repository) (required "image.digest is required" .Values.image.digest) | quote }}
+          image: {{ include "backend.image" . | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
 
           securityContext:
@@ -50,7 +50,7 @@ spec:
               value: {{ printf ":%v" .Values.service.targetPort | quote }}
 
             - name: ENABLE_LOCAL_SETUP
-              value: "false"
+              value: {{ ternary "true" "false" .Values.localSetup.enabled | quote }}
 
             - name: DATABASE_URL
               valueFrom:
@@ -97,6 +97,11 @@ spec:
             items:
               - key: us-east-2-bundle.pem
                 path: us-east-2-bundle.pem
+      {{- end }}
+
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
       {{- end }}
 
       {{- with .Values.tolerations }}

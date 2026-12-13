@@ -1,0 +1,17 @@
+image: postgres:18-alpine
+
+# Secret created out of band by scripts/local-lab/seed-secrets.sh with keys
+# POSTGRES_USER, POSTGRES_PASSWORD and POSTGRES_DB. Never committed.
+existingSecret: postgres-auth
+
+storage: 1Gi
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 96Mi
+  limits:
+    memory: 256Mi
+
+nodeSelector: {}
+tolerations: []
