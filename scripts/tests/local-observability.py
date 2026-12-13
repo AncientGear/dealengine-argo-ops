@@ -52,4 +52,10 @@ collector = next(d for d in logs if d['kind'] == 'ConfigMap'
                  and d['metadata']['name'] == 'fluent-bit')['data']['fluent-bit.conf']
 assert 'Regex filename _(backend|frontend)-(dev|staging|prod)_' in collector
 assert 'Host loki.observability.svc.cluster.local' in collector
+for doc in stack + logs:
+    if doc['kind'] == 'Deployment':
+        spec = doc['spec']['template']['spec']
+        assert spec['nodeSelector'] == {'node-role.kubernetes.io/control-plane': ''}, doc['metadata']['name']
+        assert {'key': 'node-role.kubernetes.io/control-plane', 'operator': 'Exists',
+                'effect': 'NoSchedule'} in spec['tolerations'], doc['metadata']['name']
 print('PASS: defaults off; three local scrapes; endpoint wiring; log routing; private services')

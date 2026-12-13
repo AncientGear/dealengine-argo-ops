@@ -48,6 +48,12 @@ spec:
       labels: {app: loki}
     spec:
       automountServiceAccountToken: false
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: ""
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
       containers:
         - name: loki
           image: grafana/loki:3.4.2
