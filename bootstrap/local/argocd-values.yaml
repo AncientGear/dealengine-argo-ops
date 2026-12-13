@@ -1,0 +1,108 @@
+# Helm values for the local lab GitOps controller (Argo CD).
+#
+# The chart version is pinned in scripts/local-lab/bootstrap-platform.sh
+# (ARGOCD_CHART_VERSION). Rendered contract asserted by
+# scripts/tests/local-platform.py.
+#
+# Every component runs on the control plane of the Docker Desktop kind cluster,
+# whose only taint is node-role.kubernetes.io/control-plane:NoSchedule. The
+# three workers stay reserved for dev/staging/prod applications (decision L9).
+global:
+  # Stable, conventional object names (argocd-server, argocd-repo-server, ...)
+  # instead of the release-name prefix (argocd-argocd-server).
+  nodeSelector:
+    kubernetes.io/os: linux
+    node-role.kubernetes.io/control-plane: ""
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+  # Only one node is schedulable for the platform tier, so spreading replicas
+  # across nodes cannot be satisfied.
+  affinity:
+    podAntiAffinity: none
+
+# No SSO in the lab: local admin account only.
+dex:
+  enabled: false
+
+# No notification channels are configured.
+notifications:
+  enabled: false
+
+# Applications are plain Application manifests (applications/local-*.yaml);
+# nothing generates them, so the ApplicationSet controller stays at zero
+# replicas while keeping the option to scale it up later.
+applicationSet:
+  replicas: 0
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+# High availability is meaningless with a single Redis on one node.
+redis-ha:
+  enabled: false
+
+# The release is named `argocd`; pinning the fullname keeps the upstream
+# object names used by every Argo CD document and by
+# `kubectl -n argocd port-forward svc/argocd-server`.
+fullnameOverride: argocd
+
+controller:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 150m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+
+repoServer:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      memory: 384Mi
+  copyutil:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 64Mi
+
+server:
+  replicas: 1
+  service:
+    type: ClusterIP
+  ingress:
+    enabled: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      memory: 256Mi
+
+redis:
+  enabled: true
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+redisSecretInit:
+  enabled: true
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 64Mi

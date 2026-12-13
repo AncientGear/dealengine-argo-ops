@@ -1,3 +1,11 @@
+# Edge of the local laboratory: one GatewayClass managed by Traefik's
+# Kubernetes Gateway provider and one Gateway per environment.
+#
+# Listener port 8000, not 80: Traefik derives an entrypoint from each Gateway
+# listener port and binds it inside its own container, and the chart (and the
+# upstream image) runs as the non-root user 65532, so a privileged port cannot
+# be bound. The Traefik Service keeps the familiar port 80 and targets the
+# "web" entrypoint, so `port-forward svc/traefik 8080:80` still works.
 apiVersion: gateway.networking.k8s.io/v1
 kind: GatewayClass
 metadata:
@@ -15,7 +23,7 @@ spec:
   listeners:
     - name: http
       protocol: HTTP
-      port: 80
+      port: 8000
       hostname: dev.dealengine.saul-tzakum.tech
       allowedRoutes:
         namespaces:
@@ -31,7 +39,7 @@ spec:
   listeners:
     - name: http
       protocol: HTTP
-      port: 80
+      port: 8000
       hostname: staging.dealengine.saul-tzakum.tech
       allowedRoutes:
         namespaces:
@@ -47,7 +55,7 @@ spec:
   listeners:
     - name: http
       protocol: HTTP
-      port: 80
+      port: 8000
       hostname: prod.dealengine.saul-tzakum.tech
       allowedRoutes:
         namespaces:

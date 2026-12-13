@@ -1,0 +1,64 @@
+# Helm values for the local lab edge (Traefik).
+#
+# The chart version is pinned in scripts/local-lab/bootstrap-platform.sh
+# (TRAEFIK_CHART_VERSION). Rendered contract asserted by
+# scripts/tests/local-platform.py.
+#
+# Every pod runs on the control plane of the Docker Desktop kind cluster, whose
+# only taint is node-role.kubernetes.io/control-plane:NoSchedule. The three
+# workers stay reserved for dev/staging/prod applications (decision L9).
+nodeSelector:
+  node-role.kubernetes.io/control-plane: ""
+tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule
+
+deployment:
+  replicas: 1
+
+# Small requests: the Docker Desktop VM has ~4.6 GiB of RAM in total.
+resources:
+  requests:
+    cpu: 50m
+    memory: 96Mi
+  limits:
+    memory: 256Mi
+
+# The lab edge is plain HTTP: port-forward today, cloudflared later (decision
+# L3). websecure stays enabled because the chart needs at least one TLS-capable
+# entrypoint for HTTPS listeners and redirects; nothing exposes it.
+ports:
+  web:
+    port: 8000
+    expose:
+      default: true
+    exposedPort: 80
+  websecure:
+    enabled: false
+  traefik:
+    expose:
+      default: false
+
+service:
+  # ClusterIP: the lab is reached with `kubectl port-forward svc/traefik`
+  # instead of a cloud load balancer.
+  spec:
+    type: ClusterIP
+
+providers:
+  # Gateway API is the only routing contract of the lab; the Ingress and CRD
+  # providers are switched off so no other route can be attached by accident.
+  kubernetesGateway:
+    enabled: true
+  kubernetesCRD:
+    enabled: false
+  kubernetesIngress:
+    enabled: false
+
+# bootstrap/local/gateway.yaml owns the GatewayClass and the three Gateways;
+# letting the chart create them too would fight over the same objects.
+gateway:
+  enabled: false
+gatewayClass:
+  enabled: false
