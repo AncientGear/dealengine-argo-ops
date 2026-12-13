@@ -1,0 +1,35 @@
+# Local lab values. Images are side-loaded into the nodes (imagePullPolicy
+# Never) and promoted by immutable-by-convention tag <run_id>-<attempt>.
+# Promotion edits only image.tag; see scripts/local-lab/README.md.
+replicaCount: 1
+image:
+  repository: 000000000000.dkr.ecr.us-east-2.localhost:4566/deal-engine/backend
+  tag: ""
+  pullPolicy: Never
+observability:
+  enabled: true
+  metricsPath: /metrics
+existingSecret: backend-runtime
+rdsCa:
+  enabled: false
+nodeSelector:
+  deal-engine.io/env: dev
+tolerations:
+  - key: deal-engine.io/env
+    operator: Equal
+    value: dev
+    effect: NoSchedule
+localSetup:
+  enabled: true
+migrations:
+  enabled: true
+httpRoute:
+  enabled: true
+  hostname: dev.dealengine.saul-tzakum.tech
+  parentRef:
+    name: gateway-dev
+    namespace: gateway-system
+    sectionName: http
+targetGroupConfiguration:
+  enabled: false
+  healthCheckPath: /readyz

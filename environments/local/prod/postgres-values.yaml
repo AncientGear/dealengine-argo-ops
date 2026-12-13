@@ -1,0 +1,10 @@
+# Local prod database, pinned to the prod node.
+existingSecret: postgres-auth
+storage: 1Gi
+nodeSelector:
+  deal-engine.io/env: prod
+tolerations:
+  - key: deal-engine.io/env
+    operator: Equal
+    value: prod
+    effect: NoSchedule

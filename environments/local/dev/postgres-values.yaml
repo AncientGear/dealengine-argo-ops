@@ -1,0 +1,10 @@
+# Local dev database, pinned to the dev node.
+existingSecret: postgres-auth
+storage: 1Gi
+nodeSelector:
+  deal-engine.io/env: dev
+tolerations:
+  - key: deal-engine.io/env
+    operator: Equal
+    value: dev
+    effect: NoSchedule
