@@ -1,0 +1,1 @@
+Frontend release {{ .Release.Name }} listens on Service port {{ .Values.service.port }}.

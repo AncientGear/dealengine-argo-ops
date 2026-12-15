@@ -1,0 +1,5 @@
+apiVersion: v2
+name: deal-engine-frontend
+description: Helm chart for the Deal Engine static frontend
+type: application
+version: 0.1.0

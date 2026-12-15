@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: frontend-local-staging
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/AncientGear/dealengine-argo-ops.git
+    targetRevision: main
+    path: charts/frontend
+    helm:
+      releaseName: frontend
+      valueFiles:
+        - ../../environments/local/staging/frontend-values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: frontend-staging
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false

@@ -2,12 +2,19 @@ replicaCount: 1
 
 image:
   repository: ""
+  # Set exactly one: digest (AWS, pulled from ECR) or tag (local lab).
   digest: ""
+  tag: ""
   pullPolicy: IfNotPresent
 
 service:
   port: 80
   targetPort: 8080
+
+# Metrics share HTTP; local Prometheus discovers Service annotations.
+observability:
+  enabled: false
+  metricsPath: /metrics
 
 resources:
   requests:
@@ -17,6 +24,19 @@ resources:
     memory: 128Mi
 
 tolerations: []
+
+nodeSelector: {}
+
+# One-shot admin bootstrap endpoint (POST /api/setup). Local lab only.
+localSetup:
+  enabled: false
+
+# Argo CD PreSync hook that applies files/migrations/*.sql before each sync.
+# The SQL must stay idempotent because it runs on every sync.
+migrations:
+  enabled: false
+  image: postgres:18-alpine
+  backoffLimit: 6
 
 existingSecret: ""
 

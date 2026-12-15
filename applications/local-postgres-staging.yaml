@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: postgres-local-staging
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/AncientGear/dealengine-argo-ops.git
+    targetRevision: main
+    path: charts/postgres
+    helm:
+      releaseName: postgres
+      valueFiles:
+        - ../../environments/local/staging/postgres-values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: backend-staging
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true

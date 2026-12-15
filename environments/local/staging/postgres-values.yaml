@@ -1,0 +1,10 @@
+# Local staging database, pinned to the staging node.
+existingSecret: postgres-auth
+storage: 1Gi
+nodeSelector:
+  deal-engine.io/env: staging
+tolerations:
+  - key: deal-engine.io/env
+    operator: Equal
+    value: staging
+    effect: NoSchedule
