@@ -27,6 +27,8 @@ docker save "$image" -o "$archive"
 
 for node in "${nodes[@]}"; do
   docker exec -i "$node" ctr --namespace k8s.io images import - < "$archive" >/dev/null
-  docker exec "$node" ctr --namespace k8s.io images ls -q | grep -qx "docker.io/$image\|$image"
+  # Capture first: grep -q under pipefail can turn ctr's SIGPIPE into a failure.
+  listing="$(docker exec "$node" ctr --namespace k8s.io images ls -q)"
+  grep -qxF -e "docker.io/$image" -e "$image" <<<"$listing" || { echo "$node: $image missing" >&2; exit 1; }
   echo "$node: loaded $image"
 done
